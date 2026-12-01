@@ -1,63 +1,68 @@
 # 🏥 Otimização de Fluxo e Tempo de Espera (Pronto-Socorro & Triagem de Manchester)
 
----
+readme_content = """# 🏥 Análise de Fluxo de Atendimento e Triagem Hospitalar
 
-## 📌 Objetivos do Projeto
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Pandas](https://img.shields.io/badge/Pandas-2.0%2B-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![Plotly](https://img.shields.io/badge/Plotly-Interactive-3F4F75?logo=plotly&logoColor=white)](https://plotly.com/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-11557c)](https://matplotlib.org/)
 
-* **Unificação e Engenharia de Atributos**: Cruzamento de históricos clínicos e cadastrais para consolidação de uma base única de inteligência em saúde.
-* **Auditoria de Qualidade de Dados (Data Quality)**: Detecção e diagnóstico de anomalias temporais de cadastro.
-* **Análise Estatística Avançada**: Avaliação da eficácia da classificação de risco contra métricas globais e setoriais de tempo de espera.
-* **Visualização de Dados Dinâmica**: Geração de gráficos interativos para auxiliar gestores hospitalares na tomada de decisão estratégica.
-
----
-
-## 💻 Arquitetura e Engenharia de Dados
-
-A solução unifica duas fontes primárias através da chave `paciente_id`:
-1. **`pacientes.csv`**: Cadastro demográfico (ID, nome fictício, data de nascimento, sexo, bairro de residência e tipo de convênio).
-2. **`atendimentos.csv`**: Dados transacionais de atendimento (ID, carimbo de chegada, sintoma principal, cor da triagem, tempo de espera, profissional e desfecho).
-
-### 🔧 Principais Transformações:
-* **Conversão Temporal**: Normalização de variáveis de data para formato nativo datetime.
-* **Cálculo de Idade Real**: Implementação matemática exata da idade do paciente com base na data do evento de atendimento:
-  $$\\text{Idade} = \\frac{\\text{Data do Atendimento} - \\text{Data de Nascimento}}{365.25}$$
+Este repositório contém o desenvolvimento de um pipeline analítico de ponta-a-ponta para o processamento, saneamento e diagnóstico de dados operacionais de uma unidade hospitalar. O projeto integra dados de cadastros de pacientes e registros de prontuários médicos para modelar gargalos de atendimento e comportamentos clínicos.
 
 ---
 
-## ⚠️ Descoberta de Inconsistência (*Data Quality*)
+## 📌 Arquitetura do Projeto & Pipeline
 
-Durante o processo de exploração de dados, foi descoberto um bug na geração do dataset:
-* **Sintoma**: Existência de pacientes com idades negativas no momento do atendimento.
-* **Causa Raiz**: O script de simulação original gerou aleatoriamente datas de nascimento estendendo-se até o ano de **2026** (para simular bebês). No entanto, o histórico de atendimentos transcorreu a partir de **janeiro de 2025**, ocasionando inconsistências onde o atendimento cronologicamente antecedia o nascimento.
-
----
-
-## 📊 Análise Estatística & Principais Insights
-
-### 🚨 A "Armadilha" da Média Geral
-Analisar a performance do pronto-socorro utilizando apenas a média global de tempo de espera (**63.40 minutos**, com desvio padrão de **51.79 minutos**) sugeriria um cenário caótico e ineficiente. Entretanto, ao segmentar o tempo de espera pelo **Nível de Triagem de Manchester**, constatamos uma alta eficiência clínica de priorização:
-
-| Nível de Triagem | Tempo Médio de Espera | Desvio Padrão | Classificação Clínica |
-| :--- | :--- | :--- | :--- |
-| **🔴 Vermelho** | **1.73 min** | ± 2.66 min | Emergência (Imediato) |
-| **🟠 Laranja** | **8.06 min** | ± 6.70 min | Muito Urgente |
-| **🟡 Amarelo** | **34.64 min** | ± 16.78 min | Urgente |
-| **🟢 Verde** | **69.62 min** | ± 29.34 min | Pouco Urgente |
-| **🔵 Azul** | **149.47 min** | ± 57.38 min | Não Urgente |
-
-> **Insight de Gestão**: O hospital atende com excelência e rigor o protocolo de Manchester para casos graves (Vermelho e Laranja). A média geral de 63 minutos é artificialmente inflada pelos tempos de espera controlados e seguros das classificações Verde e Azul (casos não urgentes, elegíveis para atendimento ambulatorial).
-
-### ⚖️ Equidade de Atendimento
-A análise estatística agrupada revelou que os tempos médios de atendimento permanecem homogêneos entre beneficiários do **SUS, Convênios e Particular**, comprovando a integridade e isenção ética na triagem de risco.
+```mermaid
+graph TD
+    A[pacientes.csv] --> C[Merge por paciente_id]
+    B[atendimentos.csv] --> C
+    C --> D[Sanitização: Tratamento de Idades Negativas]
+    D --> E[Feature Engineering: Cálculo de idade_anos & hora_chegada]
+    E --> F[Análise de Tendência Central & Dispersão]
+    E --> G[Visualizações Interativas: Plotly & Matplotlib]
+```
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🎯 Insights Críticos & Descobertas Analíticas
 
-* **Python 3.10+**
-* **Pandas** - Processamento e manipulação de Big Data de saúde.
-* **Plotly Express** - Gráficos estatísticos interativos de alta fidelidade (Boxplots tridimensionais/interativos).
-* **Matplotlib** - Estudos de distribuição de frequências populacionais.
+### 1. O Paradoxo da Média Geral
+* **Desafio**: A média geral do tempo de espera hospitalar está calculada em **63,40 minutos**, com um desvio padrão geral altíssimo de **51,79 minutos**.
+* **Equívoco de Decisão**: Orientar decisões de escala médica ou eficiência operacional utilizando apenas esta métrica centralizada geraria catástrofes clínicas. 
+* **Prova Estatística**: Ao desagregar por classificação de risco (Protocolo de Triagem de Manchester), revela-se a verdadeira eficiência e criticidade do serviço:
+  * 🔴 **Vermelho (Emergência)**: Média de **1,73 minutos** (Desvio Padrão: 2,66 min) -> Atendimento quase imediato.
+  * 🔵 **Azul (Não Urgente)**: Média de **149,47 minutos** (Desvio Padrão: 57,38 min) -> Baixa prioridade, gerando alta fila.
+
+### 2. Saneamento de Dados (*Data Quality*)
+* Durante o processo de consolidação de dados, foi detectado um padrão inconsistente de **663 registros com idade negativa** (mínimo de -2 anos).
+* **Causa Raiz**: Dessincronização entre as regras de sorteio de datas de nascimento futuras (até 2026) e datas de atendimento ocorridas no passado (2025). 
+* **Ação Executada**: Criação do subset sanitizado `df_idade_valida` isolando o erro estrutural de cadastro para garantir a integridade dos modelos estatísticos de demografia.
+
+### 3. Análise Multivariada (Convênios e Desfechos)
+* Constatou-se que o **Tipo de Convênio** (SUS, Convênio ou Particular) e o **Desfecho** (Alta, Internação, Encaminhamento) possuem distribuições de tempos de espera estatisticamente uniformes (~63 minutos), indicando que a triagem clínica prevalece rigorosamente sobre qualquer fator de pagamento no fluxo de atendimento.
+
+---
+
+## 🛠️ Tecnologias e Ferramentas Utilizadas
+
+* **Python**: Linguagem base para manipulação matricial e lógica analítica.
+* **Pandas**: Engenharia de atributos, junção de dados (`merge`), transformações de formato temporal e agregações complexas.
+* **Matplotlib & Seaborn**: Geração de gráficos estáticos polidos de alta fidelidade visual (DPI 120).
+* **Plotly Express & Graph Objects**: Criação de gráficos dinâmicos responsivos com eixos duplos compartilhados para monitoramento contínuo de fluxo.
+
+---
+
+## 📈 Visualizações Geradas
+
+1. **Tempo de Espera por Nível de Triagem**: Gráficos de barra que comparam médias e medianas contra a linha de média global.
+2. **Distribuição e Dispersão (Boxplot)**: Análise interativa da amplitude e outliers do tempo de atendimento para detecção de anomalias.
+3. **Gráfico de Eixo Duplo (Volume x Tempo de Espera)**: Análise horária (0h às 23h) mapeando o volume de chegadas contra a curva de atraso de atendimento.
+
+--- 
+
+*Projeto desenvolvido como portfólio de excelência em análise e engenharia de dados de saúde.* 
 """
 
-# Salva o conteúdo no arquivo README.md localmente na raiz do Colab
+Autora: Silvana Teixeira
+
