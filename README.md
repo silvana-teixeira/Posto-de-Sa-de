@@ -1,62 +1,63 @@
-# 🏥 Otimização de Fluxo Hospitalar e Análise do Tempo de Espera (Triagem de Manchester)
-
-Este projeto apresenta uma análise estratégica e estatística de fluxos de atendimento de urgência e emergência hospitalar. O estudo correlaciona dados cadastrais de pacientes com seus respectivos tempos de espera na recepção e desfechos clínicos, utilizando como pilar o Protocolo de Classificação de Risco de Manchester.
-
-O principal objetivo é demonstrar como o uso correto de indicadores analíticos segmentados orienta decisões de gestão em saúde mais seguras, eficientes e centradas no paciente.
+# 🏥 Otimização de Fluxo e Tempo de Espera (Pronto-Socorro & Triagem de Manchester)
 
 ---
 
-## 📈 Resumo Executivo e Principais Descobertas
+## 📌 Objetivos do Projeto
 
-### O Perigo de Decisões Baseadas em Médias Gerais
-Na gestão em saúde, a métrica de tempo médio geral de espera costuma ser utilizada como um termômetro de eficiência. No entanto, este estudo prova matematicamente que decidir o dimensionamento de um pronto-socorro com base em médias gerais pode ser um erro crítico:
-
-1. **A Média Geral Oculta a Prioridade Clínica:** O tempo médio geral de espera na base de dados é de **63,40 minutos**, com um desvio padrão de **51,79 minutos** (indicando altíssima variabilidade). 
-2. **A Realidade das Emergências:** Pacientes classificados como **Vermelho (Emergência)** têm atendimento prioritário imediato com tempo de espera médio de apenas **1,73 minutos**.
-3. **A Realidade dos Casos Leves:** Pacientes classificados como **Azul (Não Urgente)** aguardam, em média, **149,47 minutos**.
-
-Se a gestão tentar alinhar todos os atendimentos para a "média de 63 minutos", ela causará riscos graves de atraso para quem tem real urgência de vida (Vermelho/Laranja) e criará falsas promessas de rapidez para casos que legitimamente podem esperar mais (Azul/Verde).
+* **Unificação e Engenharia de Atributos**: Cruzamento de históricos clínicos e cadastrais para consolidação de uma base única de inteligência em saúde.
+* **Auditoria de Qualidade de Dados (Data Quality)**: Detecção e diagnóstico de anomalias temporais de cadastro.
+* **Análise Estatística Avançada**: Avaliação da eficácia da classificação de risco contra métricas globais e setoriais de tempo de espera.
+* **Visualização de Dados Dinâmica**: Geração de gráficos interativos para auxiliar gestores hospitalares na tomada de decisão estratégica.
 
 ---
 
-## 📊 Resultados por Nível de Triagem (Protocolo de Manchester)
+## 💻 Arquitetura e Engenharia de Dados
 
-A análise segmentada revela uma aderência exemplar aos padrões de segurança internacionais de classificação de risco:
+A solução unifica duas fontes primárias através da chave `paciente_id`:
+1. **`pacientes.csv`**: Cadastro demográfico (ID, nome fictício, data de nascimento, sexo, bairro de residência e tipo de convênio).
+2. **`atendimentos.csv`**: Dados transacionais de atendimento (ID, carimbo de chegada, sintoma principal, cor da triagem, tempo de espera, profissional e desfecho).
 
-*   **🔴 Vermelho (Emergência):** Média de **1,73 min** | Tempo máximo de espera: **13 min**.
-*   **🟠 Laranja (Muito Urgente):** Média de **8,06 min** | Tempo máximo de espera: **38 min**.
-*   **🟡 Amarelo (Urgente):** Média de **34,64 min** | Tempo máximo de espera: **98 min**.
-*   **🟢 Verde (Pouco Urgente):** Média de **69,62 min** | Tempo máximo de espera: **177 min**.
-*   **🔵 Azul (Não Urgente):** Média de **149,47 min** | Tempo máximo de espera: **358 min**.
-
----
-
-## 👥 Comportamento do Público e Convênios
-
-*   **Distribuição de Idade:** O pronto-socorro atende a uma massa expressiva de pacientes pediátricos e jovens adultos (faixa de 0 a 10 anos e 20 a 30 anos), seguida por uma estabilização de adultos e redução gradual na quantidade de idosos.
-*   **Tipologia de Pagamento (Convênios):** Os tempos de espera médios e medianos comportam-se de forma equivalente entre pacientes atendidos pelo **SUS**, por **Planos de Saúde (Convênio)** ou **Particulares**. Isso indica que a triagem respeita estritamente o critério clínico de gravidade em detrimento do aspecto financeiro do atendimento.
-*   **Relação de Espera e Desfecho:** O tempo médio de espera permanece homogêneo (~63 minutos) independentemente se o desfecho final foi alta hospitalar, encaminhamento, internação ou não comparecimento, reforçando a governança clínica do protocolo inicial de risco.
+### 🔧 Principais Transformações:
+* **Conversão Temporal**: Normalização de variáveis de data para formato nativo datetime.
+* **Cálculo de Idade Real**: Implementação matemática exata da idade do paciente com base na data do evento de atendimento:
+  $$\\text{Idade} = \\frac{\\text{Data do Atendimento} - \\text{Data de Nascimento}}{365.25}$$
 
 ---
 
-## 🛡️ Tratamento de Qualidade de Dados (Data Quality)
+## ⚠️ Descoberta de Inconsistência (*Data Quality*)
 
-Durante o ciclo analítico, foi identificada uma incongruência temporal nos dados simulados que gerava idades de pacientes negativas (como -1 e -2 anos). 
-
-*   **Diagnóstico:** Cruzamentos aleatórios de datas de nascimento futuras (2026) com atendimentos de datas passadas (2025).
-*   **Tratamento:** A anomalia foi devidamente isolada e catalogada como regra de melhoria contínua de infraestrutura de dados para novos carregamentos.
-
----
-
-## 🚀 Impacto das Recomendações de Gestão
-
-*   **Implementação de Dashboards Clínicos:** Substituição de painéis de médias gerais por visões dinâmicas segmentadas por prioridade de risco.
-*   **Dimensionamento de Equipes Médicas:** Ajuste na escala de profissionais médicos e de enfermagem com base nos picos de fluxo por gravidade e idade dos pacientes (destacando a pediatria e atendimento clínico geral).
-*   **Previsibilidade de Alta:** Utilização das análises de desfecho para otimização da gestão de leitos de internação do hospital.
+Durante o processo de exploração de dados, foi descoberto um bug na geração do dataset:
+* **Sintoma**: Existência de pacientes com idades negativas no momento do atendimento.
+* **Causa Raiz**: O script de simulação original gerou aleatoriamente datas de nascimento estendendo-se até o ano de **2026** (para simular bebês). No entanto, o histórico de atendimentos transcorreu a partir de **janeiro de 2025**, ocasionando inconsistências onde o atendimento cronologicamente antecedia o nascimento.
 
 ---
 
-## ✒️ Autor
-*   Silvana Teixeira
-✒️ Autor
-Silvana Teixeira 
+## 📊 Análise Estatística & Principais Insights
+
+### 🚨 A "Armadilha" da Média Geral
+Analisar a performance do pronto-socorro utilizando apenas a média global de tempo de espera (**63.40 minutos**, com desvio padrão de **51.79 minutos**) sugeriria um cenário caótico e ineficiente. Entretanto, ao segmentar o tempo de espera pelo **Nível de Triagem de Manchester**, constatamos uma alta eficiência clínica de priorização:
+
+| Nível de Triagem | Tempo Médio de Espera | Desvio Padrão | Classificação Clínica |
+| :--- | :--- | :--- | :--- |
+| **🔴 Vermelho** | **1.73 min** | ± 2.66 min | Emergência (Imediato) |
+| **🟠 Laranja** | **8.06 min** | ± 6.70 min | Muito Urgente |
+| **🟡 Amarelo** | **34.64 min** | ± 16.78 min | Urgente |
+| **🟢 Verde** | **69.62 min** | ± 29.34 min | Pouco Urgente |
+| **🔵 Azul** | **149.47 min** | ± 57.38 min | Não Urgente |
+
+> **Insight de Gestão**: O hospital atende com excelência e rigor o protocolo de Manchester para casos graves (Vermelho e Laranja). A média geral de 63 minutos é artificialmente inflada pelos tempos de espera controlados e seguros das classificações Verde e Azul (casos não urgentes, elegíveis para atendimento ambulatorial).
+
+### ⚖️ Equidade de Atendimento
+A análise estatística agrupada revelou que os tempos médios de atendimento permanecem homogêneos entre beneficiários do **SUS, Convênios e Particular**, comprovando a integridade e isenção ética na triagem de risco.
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+* **Python 3.10+**
+* **Pandas** - Processamento e manipulação de Big Data de saúde.
+* **Plotly Express** - Gráficos estatísticos interativos de alta fidelidade (Boxplots tridimensionais/interativos).
+* **Matplotlib** - Estudos de distribuição de frequências populacionais.
+"""
+
+# Salva o conteúdo no arquivo README.md localmente na raiz do Colab
